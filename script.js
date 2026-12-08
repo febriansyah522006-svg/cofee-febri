@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     element.textContent = String(new Date().getFullYear());
   });
 
-  document.querySelectorAll("form[data-feedback]").forEach((form) => {
+  document.querySelectorAll("form[data-feedback]:not([data-gas-url])").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -30,6 +30,28 @@ document.addEventListener("DOMContentLoaded", () => {
       const feedback = form.querySelector(".form-feedback");
       if (feedback) feedback.textContent = form.dataset.feedback;
       form.reset();
+    });
+  });
+
+  document.querySelectorAll("form[data-gas-url]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const endpoint = form.dataset.gasUrl.trim();
+      const feedback = form.querySelector(".form-feedback");
+
+      if (!endpoint) {
+        event.preventDefault();
+        if (feedback) feedback.textContent = "Form belum aktif. Admin perlu memasukkan URL deployment Google Apps Script.";
+        return;
+      }
+
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(endpoint)) {
+        event.preventDefault();
+        if (feedback) feedback.textContent = "URL Google Apps Script tidak valid.";
+        return;
+      }
+
+      form.action = endpoint;
+      if (feedback) feedback.textContent = "Mengirim pesan...";
     });
   });
 });
